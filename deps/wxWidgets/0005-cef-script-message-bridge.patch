@@ -135,7 +135,7 @@ index 05931d4..613f625 100644
      wxWebViewChromiumEvent event(m_webview, *frame, *message);
  
      return m_webview.HandleWindowEvent(event);
-@@ -1689,6 +1739,10 @@ bool ClientHandler::OnConsoleMessage(CefRefPtr<CefBrowser> WXUNUSED(browser),
+@@ -1689,6 +1739,12 @@ bool ClientHandler::OnConsoleMessage(CefRefPtr<CefBrowser> WXUNUSED(browser),
      return false;
  }
  

@@ -1,4 +1,5 @@
 #include <boost/log/trivial.hpp>
+#include <boost/format.hpp>
 #include <cstdint>
 #include <cmath>
 #include <nlohmann/json.hpp>
@@ -6,7 +7,6 @@
 #include <string>
 #include <vector>
 #include <wx/app.h>
-#include "json_diff.hpp"
 #include "slic3r/GUI/DeviceManager.hpp"
 using namespace nlohmann;
 

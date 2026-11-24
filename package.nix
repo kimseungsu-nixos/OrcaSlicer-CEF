@@ -24,7 +24,7 @@ let
 in
 pkgs.stdenvNoCC.mkDerivation {
   pname = "orcaslicer-webkit";
-  version = "2.5.0-dev";
+  version = "2.6.0-dev";
   dontUnpack = true;
   inputsFrom = [ pkgs.orca-slicer pkgs.nspr pkgs.nss ];
   nativeBuildInputs = [ pkgs.makeWrapper ];
