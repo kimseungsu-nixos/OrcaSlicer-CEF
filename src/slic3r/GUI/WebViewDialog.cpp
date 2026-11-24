@@ -48,7 +48,7 @@
 #include <wx/utils.h>
 #include <wx/window.h>
 
-#ifdef __linux__
+#if defined(__linux__) && !defined(SLIC3R_USE_CEF)
 #include <webkit2/webkit2.h>
 #endif
 #include <wx/infobar.h>
@@ -318,7 +318,7 @@ void WebViewPanel::create_cloud_browser()
 {
     m_cloud_browser = WebView::CreateWebView(this, wxEmptyString);
 
-#ifdef __linux__
+#if defined(__linux__) && !defined(SLIC3R_USE_CEF)
     // The pane's web session is a cookie (guide §3), and WebKitGTK keeps cookies only in memory
     // unless a persistent store is set up, so without this the sign-in is lost on every restart
     // (and on every reset_browser). Each wxWebView has its own context, so give the cloud pane its
