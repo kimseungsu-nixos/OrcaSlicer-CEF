@@ -1,6 +1,7 @@
 { pkgs ? import <nixpkgs> {}
 , installTree ? ./build/OrcaSlicer
 , pythonRuntime ? ./deps/build/OrcaSlicer_dep/usr/local/libpython
+, useCef ? false
 }:
 
 let
@@ -15,15 +16,16 @@ let
   runtimeInputs = (pkgs.orca-slicer.buildInputs or []) ++ [
     pkgs.nspr
     pkgs.nss
-    pkgs.webkitgtk_4_1
-    pkgs.libsoup_3
     pkgs.gtk3
     pkgs.gsettings-desktop-schemas
+  ] ++ pkgs.lib.optionals (!useCef) [
+    pkgs.webkitgtk_4_1
+    pkgs.libsoup_3
   ];
   runtimeLibs = pkgs.lib.makeLibraryPath runtimeInputs;
 in
 pkgs.stdenvNoCC.mkDerivation {
-  pname = "orcaslicer-webkit";
+  pname = if useCef then "orcaslicer-cef" else "orcaslicer-webkit";
   version = "2.6.0-dev";
   dontUnpack = true;
   inputsFrom = [ pkgs.orca-slicer pkgs.nspr pkgs.nss ];
@@ -41,28 +43,31 @@ pkgs.stdenvNoCC.mkDerivation {
 
     chmod -R u+w "$out"
 
-    # WebKitGTK is the Linux wxWebView backend for this package. Drop stale
-    # CEF payloads left in an install tree that was previously built with CEF.
-    rm -rf "$out/bin/Resources" \
-      "$out/bin/OrcaSlicer_cef_helper" \
-      "$out/bin/chrome-sandbox" \
-      "$out/bin/chrome_100_percent.pak" \
-      "$out/bin/chrome_200_percent.pak" \
-      "$out/bin/icudtl.dat" \
-      "$out/bin/libEGL.so" \
-      "$out/bin/libGLESv2.so" \
-      "$out/bin/libcef.so" \
-      "$out/bin/libvk_swiftshader.so" \
-      "$out/bin/libvulkan.so.1" \
-      "$out/bin/resources.pak" \
-      "$out/bin/v8_context_snapshot.bin" \
-      "$out/bin/vk_swiftshader_icd.json"
+    ${pkgs.lib.optionalString (!useCef) ''
+      # WebKitGTK is selected for this package. Drop stale CEF payloads left
+      # in an install tree that was previously built with CEF.
+      rm -rf "$out/bin/Resources" \
+        "$out/bin/OrcaSlicer_cef_helper" \
+        "$out/bin/chrome-sandbox" \
+        "$out/bin/chrome_100_percent.pak" \
+        "$out/bin/chrome_200_percent.pak" \
+        "$out/bin/icudtl.dat" \
+        "$out/bin/libEGL.so" \
+        "$out/bin/libGLESv2.so" \
+        "$out/bin/libcef.so" \
+        "$out/bin/libvk_swiftshader.so" \
+        "$out/bin/libvulkan.so.1" \
+        "$out/bin/resources.pak" \
+        "$out/bin/v8_context_snapshot.bin" \
+        "$out/bin/vk_swiftshader_icd.json"
+    ''}
 
     chmod u+w "$out/bin/orca-slicer"
     mv "$out/bin/orca-slicer" "$out/bin/orca-slicer-unwrapped"
     makeWrapper "$out/bin/orca-slicer-unwrapped" "$out/bin/orca-slicer" \
       --prefix LD_LIBRARY_PATH : "$out/bin:$out/libpython:${runtimeLibs}" \
-      --prefix XDG_DATA_DIRS : "${pkgs.gtk3}/share:${pkgs.gtk3}/share/gsettings-schemas/${pkgs.gtk3.name}:${pkgs.gsettings-desktop-schemas}/share:${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}"
+      --prefix XDG_DATA_DIRS : "${pkgs.gtk3}/share:${pkgs.gtk3}/share/gsettings-schemas/${pkgs.gtk3.name}:${pkgs.gsettings-desktop-schemas}/share:${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}" \
+      ${pkgs.lib.optionalString useCef "--set GDK_BACKEND x11"}
 
     for size in 32 128 192; do
       install -Dm644 "$out/resources/images/OrcaSlicer_''${size}px.png" \
@@ -81,8 +86,11 @@ pkgs.stdenvNoCC.mkDerivation {
   '';
 
   meta = with pkgs.lib; {
-    description = "OrcaSlicer with the WebKitGTK webview backend (local build)";
-    homepage = "https://github.com/kimseungsu-zzz/OrcaSlicer-CEF";
+    description =
+      if useCef
+      then "OrcaSlicer with the CEF webview backend (local build)"
+      else "OrcaSlicer with the WebKitGTK webview backend (local build)";
+    homepage = "https://github.com/kimseungsu-nixos/OrcaSlicer-CEF";
     license = licenses.agpl3Plus;
     platforms = [ "x86_64-linux" ];
     mainProgram = "orca-slicer";
