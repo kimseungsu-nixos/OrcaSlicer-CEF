@@ -31,3 +31,12 @@ directory. The current wxWidgets Chromium backend does not expose the per-view
 user-agent override used by OrcaSlicer on other platforms, so CEF sends its
 default Chromium user agent. Printer-specific WebKit cookie storage and the
 WebKitGTK vue-resize workaround are not applied to CEF.
+
+## Rebuilding after Nix garbage collection
+
+`build/CMakeCache.txt` records absolute `/nix/store` paths for CEF and the other
+build inputs. If garbage collection removes them, the existing build tree can no
+longer be reconfigured or relinked as-is. Enter `nix-shell` again and rerun the
+configure step (`./build_linux.sh -d -s`) before building. An already-built
+`build/src/Release/orca-slicer` keeps working because `libcef.so` and the Python
+runtime are copied next to the executable.
